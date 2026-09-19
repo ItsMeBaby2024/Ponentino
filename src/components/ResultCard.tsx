@@ -255,31 +255,37 @@ export default function ResultCard({ drink, mbti, scores, avgDuration, onRestart
   const handleOrder = async () => {
     if (orderStatus === 'success' || isOrdering) return;
     setIsOrdering(true);
-    try {
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          table: selectedTable || 'Unknown',
-          drinkName: drinkName,
-          category: drink.category,
-          price: drink.category === 'cocktail' ? '$98+' : '$78+',
-          mbti: mbti,
-        }),
-      });
-      if (response.ok) {
-        setOrderStatus('success');
-      } else {
-        setOrderStatus('error');
+    const payload = JSON.stringify({
+      table: selectedTable || 'Unknown',
+      drinkName: drinkName,
+      category: drink.category,
+      price: drink.category === 'cocktail' ? '$98+' : '$78+',
+      mbti: mbti,
+    });
+    // Retry transient failures (network drop / 5xx) so a flaky phone connection doesn't lose the order.
+    const MAX_ATTEMPTS = 3;
+    let succeeded = false;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS && !succeeded; attempt++) {
+      try {
+        const response = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+        if (response.ok) {
+          succeeded = true;
+        } else if (response.status < 500) {
+          break; // client error - retrying won't help
+        }
+      } catch (err) {
+        console.error(`Error placing order (attempt ${attempt}):`, err);
       }
-    } catch (err) {
-      console.error('Error placing order:', err);
-      setOrderStatus('error');
-    } finally {
-      setIsOrdering(false);
+      if (!succeeded && attempt < MAX_ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
+      }
     }
+    setOrderStatus(succeeded ? 'success' : 'error');
+    setIsOrdering(false);
   };
 
   const charTitle = isZh ? (MBTI_CHARACTERS_ZH[mbti] || '') : (MBTI_CHARACTERS[mbti] || '');

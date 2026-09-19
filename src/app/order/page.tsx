@@ -1,19 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, CheckCircle, Clock, MapPin, Bell, Coffee, Wine } from 'lucide-react';
+import { RefreshCw, CheckCircle, Clock, MapPin, Bell, Coffee, Wine, AlertTriangle } from 'lucide-react';
 import InteractiveFloorPlan from '../../components/InteractiveFloorPlan';
+import { getTableArea, type FloorArea } from '../../lib/floorPlan';
+import type { Order } from '../../lib/orders';
 
-interface Order {
-  id: string;
-  table: string;
-  drinkName: string;
-  category: 'cocktail' | 'mocktail';
-  price: string;
-  mbti: string;
-  hktTimestamp: string;
-  isoTimestamp: string;
-}
+const POLL_INTERVAL_MS = 3000;
 
 export default function OrderDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -21,23 +14,31 @@ export default function OrderDashboard() {
   const [loading, setLoading] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [completingId, setCompletingId] = useState<string | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [mapArea, setMapArea] = useState<FloorArea>('indoor');
 
-  // Fetch active orders from API
+  // Fetch active orders from the database-backed API
   const fetchOrders = useCallback(async (showLoading = false) => {
     if (showLoading) setLoading(true);
     try {
-      const response = await fetch('/api/orders');
-      if (response.ok) {
-        const data = await response.json();
-        setOrders(data);
-        
-        // Default to select the first order if none is selected
-        if (data.length > 0 && !selectedOrderId) {
-          setSelectedOrderId(data[0].id);
-        }
+      const response = await fetch('/api/orders', { cache: 'no-store' });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error || `Server responded with ${response.status}`);
+      }
+      const data: Order[] = await response.json();
+      setOrders(data);
+      setFetchError(null);
+      setLastSyncedAt(new Date());
+
+      // Default to select the first order if none is selected
+      if (data.length > 0 && !selectedOrderId) {
+        setSelectedOrderId(data[0].id);
       }
     } catch (err) {
       console.error('Error fetching orders:', err);
+      setFetchError(err instanceof Error ? err.message : 'Could not reach the order database');
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -47,33 +48,42 @@ export default function OrderDashboard() {
     fetchOrders(true);
   }, [fetchOrders]);
 
-  // Polling mechanism (every 3 seconds)
+  // Polling mechanism (paused while the tab is hidden to avoid wasted DB reads)
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(() => {
-      fetchOrders(false);
-    }, 3000);
-    return () => clearInterval(interval);
+      if (document.visibilityState === 'visible') fetchOrders(false);
+    }, POLL_INTERVAL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchOrders(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [autoRefresh, fetchOrders]);
 
-  // Complete an order
+  // Complete an order (kept in the database with status = completed)
   const handleCompleteOrder = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent selection trigger
     setCompletingId(id);
     try {
-      const response = await fetch(`/api/orders?id=${id}`, {
-        method: 'DELETE',
-      });
-      if (response.ok) {
-        // Clear selection if completing the selected order
+      const response = await fetch(`/api/orders?id=${id}`, { method: 'PATCH' });
+      // 404 means it was already completed elsewhere; drop it from the list either way.
+      if (response.ok || response.status === 404) {
         if (selectedOrderId === id) {
           const remaining = orders.filter(o => o.id !== id);
           setSelectedOrderId(remaining.length > 0 ? remaining[0].id : null);
         }
         setOrders(prev => prev.filter(o => o.id !== id));
+      } else {
+        const body = await response.json().catch(() => null);
+        setFetchError(body?.error || 'Could not complete the order. Please try again.');
       }
     } catch (err) {
       console.error('Error completing order:', err);
+      setFetchError('Could not complete the order. Please check the connection.');
     } finally {
       setCompletingId(null);
     }
@@ -81,6 +91,12 @@ export default function OrderDashboard() {
 
   // Find the selected order's table details
   const selectedOrder = orders.find(o => o.id === selectedOrderId);
+  const selectedArea = getTableArea(selectedOrder?.table);
+
+  // Follow the selected order onto the correct plan (indoor / outdoor)
+  useEffect(() => {
+    if (selectedArea) setMapArea(selectedArea);
+  }, [selectedArea, selectedOrderId]);
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-amber-950 p-4 sm:p-6 md:p-8 font-sans">
@@ -112,9 +128,15 @@ export default function OrderDashboard() {
               />
               <span className="flex items-center gap-1">
                 <RefreshCw className={`w-3.5 h-3.5 ${autoRefresh ? 'animate-spin' : ''}`} />
-                {autoRefresh ? 'Live Poll Active' : 'Polling Paused'}
+                {autoRefresh ? 'Live Sync Active' : 'Sync Paused'}
               </span>
             </label>
+
+            {lastSyncedAt && !fetchError && (
+              <span className="hidden sm:inline text-[10px] font-mono text-amber-900/40" title="Last successful database sync">
+                synced {lastSyncedAt.toLocaleTimeString('en-HK', { hour12: false })}
+              </span>
+            )}
 
             <button
               onClick={() => fetchOrders(true)}
@@ -124,6 +146,26 @@ export default function OrderDashboard() {
             </button>
           </div>
         </header>
+
+        {/* Connection / database problem banner */}
+        {fetchError && (
+          <div role="alert" className="flex items-start gap-3 bg-rose-50 border-2 border-rose-300 text-rose-900 rounded-2xl px-5 py-4 shadow-sm">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-rose-700" />
+            <div className="flex-1 text-sm">
+              <p className="font-bold">Order sync problem</p>
+              <p className="text-rose-800/80 text-xs mt-0.5">
+                {fetchError}
+                {lastSyncedAt && ` — showing orders as of ${lastSyncedAt.toLocaleTimeString('en-HK', { hour12: false })}.`}
+              </p>
+            </div>
+            <button
+              onClick={() => fetchOrders(true)}
+              className="shrink-0 px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-full transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Dashboard Grid split layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -159,6 +201,7 @@ export default function OrderDashboard() {
                 {orders.map((order) => {
                   const isSelected = selectedOrderId === order.id;
                   const isCocktail = order.category === 'cocktail';
+                  const area = getTableArea(order.table);
                   
                   return (
                     <div
@@ -206,6 +249,15 @@ export default function OrderDashboard() {
                           </span>
                           <span className="shrink-0 bg-amber-100/50 text-amber-800/80 text-[10px] font-bold font-mono px-2 py-0.5 rounded">
                             MBTI: {order.mbti}
+                          </span>
+                          <span className={`shrink-0 text-[10px] font-bold font-mono px-2 py-0.5 rounded border ${
+                            area === 'outdoor'
+                              ? 'bg-sky-50 text-sky-800 border-sky-200/60'
+                              : area === 'indoor'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200/60'
+                              : 'bg-gray-50 text-gray-600 border-gray-200'
+                          }`}>
+                            {area === 'outdoor' ? 'Outdoor' : area === 'indoor' ? 'Indoor' : 'No table'}
                           </span>
                         </div>
                       </div>
@@ -257,10 +309,29 @@ export default function OrderDashboard() {
                 )}
               </div>
 
+              {/* Indoor / Outdoor plan switch */}
+              <div role="tablist" aria-label="Floor plan area" className="mb-3 inline-flex bg-amber-100/60 border border-amber-900/10 rounded-full p-0.5 text-[11px] font-bold tracking-wide">
+                {(['indoor', 'outdoor'] as FloorArea[]).map((option) => (
+                  <button
+                    key={option}
+                    role="tab"
+                    type="button"
+                    aria-selected={mapArea === option}
+                    onClick={() => setMapArea(option)}
+                    className={`px-3 py-1 rounded-full transition-colors ${
+                      mapArea === option ? 'bg-amber-800 text-white shadow-sm' : 'text-amber-900/70 hover:text-amber-950'
+                    }`}
+                  >
+                    {option === 'indoor' ? 'Indoor' : 'Outdoor'}
+                  </button>
+                ))}
+              </div>
+
               {/* Interactive Vector SVG Numbered Floor Plan */}
               <div className="w-full">
                 <InteractiveFloorPlan
-                  selectedTable={selectedOrder ? selectedOrder.table : null}
+                  area={mapArea}
+                  selectedTable={selectedOrder && selectedArea === mapArea ? selectedOrder.table : null}
                   onSelectionChange={(tableId) => {
                     if (tableId) {
                       const foundOrder = orders.find(o => o.table === tableId);

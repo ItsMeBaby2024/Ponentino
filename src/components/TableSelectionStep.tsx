@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Sparkles, MapPin, Maximize2, X } from 'lucide-react';
 import InteractiveFloorPlan from './InteractiveFloorPlan';
+import { getTableArea, type FloorArea } from '../lib/floorPlan';
 
 interface TableSelectionStepProps {
   selectedTable: string | null;
@@ -19,6 +20,36 @@ export default function TableSelectionStep({
 }: TableSelectionStepProps) {
   const isZh = language === 'zh';
   const [isZoomed, setIsZoomed] = useState(false);
+  const [area, setArea] = useState<FloorArea>(() => getTableArea(selectedTable) ?? 'indoor');
+
+  const handleAreaChange = (next: FloorArea) => {
+    if (next === area) return;
+    setArea(next);
+    if (getTableArea(selectedTable) !== next) onSelect(null);
+  };
+
+  const areaToggle = (
+    <div
+      role="tablist"
+      aria-label={isZh ? '選擇區域' : 'Select area'}
+      className="inline-flex bg-amber-100/60 border border-amber-900/10 rounded-full p-0.5 text-[11px] font-sans font-bold tracking-wide"
+    >
+      {(['indoor', 'outdoor'] as FloorArea[]).map((option) => (
+        <button
+          key={option}
+          role="tab"
+          type="button"
+          aria-selected={area === option}
+          onClick={() => handleAreaChange(option)}
+          className={`px-3 py-1 rounded-full transition-colors ${
+            area === option ? 'bg-amber-800 text-white shadow-sm' : 'text-amber-900/70 hover:text-amber-950'
+          }`}
+        >
+          {option === 'indoor' ? (isZh ? '室內' : 'Indoor') : (isZh ? '室外' : 'Outdoor')}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <div className="flex flex-col items-center justify-between min-h-[82vh] py-6 px-4 max-w-md mx-auto relative text-center">
@@ -71,10 +102,14 @@ export default function TableSelectionStep({
             </p>
           </div>
 
+          {/* Indoor / Outdoor switch */}
+          <div className="mb-3 flex justify-center">{areaToggle}</div>
+
           {/* Interactive Vector SVG Floor Plan */}
           <InteractiveFloorPlan
             selectedTable={selectedTable}
             onSelectionChange={onSelect}
+            area={area}
           />
 
           {/* Helper Legend */}
@@ -117,14 +152,18 @@ export default function TableSelectionStep({
             </span>
           </button>
 
-          {/* Rotated, screen-filling floor plan */}
+          {/* Area switch stays reachable while zoomed */}
+          <div className="absolute top-4 left-4 z-10">{areaToggle}</div>
+
+          {/* Rotated, screen-filling floor plan (width bound by the plan's aspect ratio once rotated) */}
           <div
-            className="[transform:rotate(90deg)]"
-            style={{ width: 'min(100vh, 133vw)' }}
+            className="shrink-0 [transform:rotate(90deg)]"
+            style={{ width: area === 'outdoor' ? 'min(100vh, 222vw)' : 'min(100vh, 133vw)' }}
           >
             <InteractiveFloorPlan
               selectedTable={selectedTable}
               onSelectionChange={onSelect}
+              area={area}
             />
           </div>
         </div>

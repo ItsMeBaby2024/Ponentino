@@ -16,6 +16,18 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Orders database (required in production)
+
+Guest orders are stored in Postgres so they are never lost between serverless instances.
+The bar dashboard at `/order` polls `/api/orders` every 3 seconds and reads straight from the database.
+
+1. Create a free Postgres database (Vercel Postgres / Neon, or Supabase).
+2. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to the connection string.
+   On Vercel: Project → Settings → Environment Variables → `DATABASE_URL` (all environments), then redeploy.
+3. The `orders` table is created automatically on the first API request. Completed orders stay in the table with `status = 'completed'` for history.
+
+Without `DATABASE_URL`, local development falls back to an in-memory store (orders reset on restart). In production the API returns `503` instead so misconfiguration is visible.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
