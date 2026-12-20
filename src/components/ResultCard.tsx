@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Drink } from '../types';
 import { RefreshCw, Copy, Check, Wine, Utensils, Zap, Clock, Sparkles, X, Heart, Send, AlertCircle } from 'lucide-react';
 import { drinksTranslations } from '../data/drinksTranslations';
+import { drinks as allDrinks } from '../data/drinks';
 
 interface ResultCardProps {
   drink: Drink;
@@ -250,7 +251,8 @@ export default function ResultCard({ drink, mbti, scores, avgDuration, onRestart
   const [orderStatus, setOrderStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const isZh = language === 'zh';
-  const translation = drinksTranslations[drink.mbti];
+  const translation = drinksTranslations[drink.translationKey ?? drink.mbti];
+  const relatedDrinks = allDrinks.filter((d) => d.mbti === drink.mbti && d.name !== drink.name);
 
   const handleOrder = async () => {
     if (orderStatus === 'success' || isOrdering) return;
@@ -537,6 +539,39 @@ For entertainment and menu discovery only.`;
           <span className="text-[9px] text-amber-900/40 font-serif italic">Ponentino Cuisine</span>
         </div>
       </div>
+
+      {/* You Might Also Like — alternate serves for this MBTI type */}
+      {relatedDrinks.length > 0 && (
+        <div className="w-full mt-6">
+          <h3 className="font-serif font-bold text-red-950 text-sm mb-3 text-center uppercase tracking-wide">
+            {isZh ? '你可能也會喜歡' : 'You Might Also Like'}
+          </h3>
+          <div className="space-y-2">
+            {relatedDrinks.map((rel) => {
+              const relTranslation = drinksTranslations[rel.translationKey ?? rel.mbti];
+              const relName = isZh && relTranslation ? relTranslation.nameZh : rel.name;
+              return (
+                <div
+                  key={rel.name}
+                  className="w-full p-4 bg-white border border-amber-900/10 rounded-2xl flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <h4 className="font-serif font-extrabold text-red-950 text-base leading-tight truncate">
+                      {relName}
+                    </h4>
+                    <p className="text-[10px] font-sans text-amber-800/60 font-semibold tracking-wider uppercase mt-0.5">
+                      {rel.category === 'cocktail' ? (isZh ? '雞尾酒' : 'Cocktail') : (isZh ? '無醇特調' : 'Mocktail')} • ABV {rel.abv}
+                    </p>
+                  </div>
+                  <span className="text-sm font-serif font-bold text-amber-800 shrink-0">
+                    ${rel.category === 'cocktail' ? '98+' : '78+'}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Highly Experienced Personality Profile Breakdown Card (Only shown if scores exist) */}
       {scores && (

@@ -38,6 +38,8 @@ export interface Drink {
     gradient: string; // tailwind gradient from-to class
     text: string;
   };
+  isAlternate?: boolean; // shown as "you might also like", never the primary quiz match
+  translationKey?: string; // key into drinksTranslations when it differs from mbti
 }
 
 export interface AnswerRecord {

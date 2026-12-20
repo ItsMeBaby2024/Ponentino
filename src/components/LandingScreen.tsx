@@ -159,7 +159,7 @@ export default function LandingScreen({ onStart, onSelectDrink, language, onLang
                   {isZh ? "阿佩里蒂沃酒單" : "The Aperitivo Menu"}
                 </h2>
                 <p className="text-xs text-amber-900/60 font-sans">
-                  {isZh ? "探索全部 16 款招牌飲品" : "Discover all 16 signature serves"}
+                  {isZh ? "探索全部 19 款招牌飲品" : "Discover all 19 signature serves"}
                 </p>
               </div>
               <button
@@ -174,7 +174,7 @@ export default function LandingScreen({ onStart, onSelectDrink, language, onLang
             {/* Scrollable Drink List */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {drinks.map((drink) => {
-                const translation = drinksTranslations[drink.mbti];
+                const translation = drinksTranslations[drink.translationKey ?? drink.mbti];
                 const charTitle = isZh 
                   ? MBTI_CHARACTERS_ZH[drink.mbti] || '' 
                   : MBTI_CHARACTERS[drink.mbti] || '';
@@ -183,7 +183,7 @@ export default function LandingScreen({ onStart, onSelectDrink, language, onLang
 
                 return (
                   <button
-                    key={drink.mbti}
+                    key={drink.name}
                     onClick={() => {
                       if (onSelectDrink) {
                         onSelectDrink(drink, drink.mbti);

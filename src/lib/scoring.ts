@@ -165,8 +165,11 @@ export function calculateMBTI(
  * (cocktail or mocktail) with hand-crafted compatibility mapping.
  */
 export function getMatchedDrink(mbti: string, pref: 'cocktail' | 'mocktail'): Drink {
+  // Alternate serves (isAlternate) are shown as suggestions but never the primary quiz match
+  const primaryDrinks = allDrinks.filter((d) => !d.isAlternate);
+
   // 1. First, check if there is an exact match with the given MBTI and category
-  const exactMatch = allDrinks.find((d) => d.mbti === mbti && d.category === pref);
+  const exactMatch = primaryDrinks.find((d) => d.mbti === mbti && d.category === pref);
   if (exactMatch) return exactMatch;
 
   // 2. If not, use our custom optimized mapping to find the most compatible drink in the selected category
@@ -180,7 +183,7 @@ export function getMatchedDrink(mbti: string, pref: 'cocktail' | 'mocktail'): Dr
       INFP: 'INFJ', // Italian Soda Rosso 0.0 -> Pineapple Rum Cooler
     };
     const targetMbti = cocktailMapping[mbti] || mbti;
-    return allDrinks.find((d) => d.mbti === targetMbti && d.category === 'cocktail') || allDrinks[0];
+    return primaryDrinks.find((d) => d.mbti === targetMbti && d.category === 'cocktail') || primaryDrinks[0];
   } else {
     // These 11 MBTI types originally map to cocktails, so we map them to mocktails
     const mocktailMapping: Record<string, string> = {
@@ -197,6 +200,6 @@ export function getMatchedDrink(mbti: string, pref: 'cocktail' | 'mocktail'): Dr
       ENTJ: 'INTP', // Amaretto Sour Italiano -> Lemon Ginger Cooler 0.0
     };
     const targetMbti = mocktailMapping[mbti] || mbti;
-    return allDrinks.find((d) => d.mbti === targetMbti && d.category === 'mocktail') || allDrinks.find((d) => d.category === 'mocktail') || allDrinks[0];
+    return primaryDrinks.find((d) => d.mbti === targetMbti && d.category === 'mocktail') || primaryDrinks.find((d) => d.category === 'mocktail') || primaryDrinks[0];
   }
 }

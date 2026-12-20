@@ -424,5 +424,88 @@ export const drinks: Drink[] = [
       gradient: 'from-rose-50 to-orange-50',
       text: 'text-rose-950'
     }
+  },
+  {
+    mbti: 'ENTJ',
+    name: 'Godfather',
+    category: 'cocktail',
+    style: 'non-sparkling',
+    abv: '26%',
+    ingredients: [
+      'whisky 50 ml',
+      'amaretto 25 ml'
+    ],
+    tasteProfile: 'smooth whisky, nutty almond, quiet power',
+    intro: 'Bold, decisive, and quietly powerful. This smooth two-ingredient classic mirrors your organized, authoritative ENTJ spirit—strength with absolute restraint.',
+    pairing: ['charcuterie', 'aged cheese', 'olives', 'steak'],
+    machineSlots: [10, 9],
+    virtualTopUp: 'none',
+    menuDescription: 'A smooth classic duo of whisky and nutty amaretto served over ice, finished with a delicate lemon peel.',
+    imagePrompt: 'A Godfather cocktail in a heavy rocks glass with a large ice cube and lemon peel twist, deep amber color, moody Italian bistro bar background',
+    colorPalette: {
+      primary: '#92400E',
+      secondary: '#FDE047',
+      accent: '#451A03',
+      gradient: 'from-amber-100 to-yellow-50',
+      text: 'text-amber-950'
+    },
+    isAlternate: true,
+    translationKey: 'godfather'
+  },
+  {
+    mbti: 'ESFP',
+    name: 'Lychee Martini',
+    category: 'cocktail',
+    style: 'non-sparkling',
+    abv: '22%',
+    ingredients: [
+      'vodka 45 ml',
+      'lychee liqueur 30 ml',
+      'lemon juice 6 ml'
+    ],
+    tasteProfile: 'fragrant lychee, clean vodka, bright citrus',
+    intro: 'Playful, fragrant, and effortlessly charming. This silky lychee martini is pure ESFP energy—unexpected, sensory, and made for a good time.',
+    pairing: ['seafood', 'salads', 'burrata', 'fruit desserts'],
+    machineSlots: [2, 4, 12],
+    virtualTopUp: 'none',
+    menuDescription: 'A silky vodka martini sweetened with fragrant lychee liqueur and a touch of lemon, crowned with foam and a fresh lychee.',
+    imagePrompt: 'A Lychee Martini in a sleek coupe glass with a fresh lychee garnish and light foam, pale blush-pink color, soft elegant Italian bar setting',
+    colorPalette: {
+      primary: '#F9A8D4',
+      secondary: '#FDE047',
+      accent: '#BE185D',
+      gradient: 'from-pink-50 to-yellow-50',
+      text: 'text-pink-950'
+    },
+    isAlternate: true,
+    translationKey: 'lychee-martini'
+  },
+  {
+    mbti: 'INTP',
+    name: 'Peppermint Tea Cooler 0.0',
+    category: 'mocktail',
+    style: 'sparkling',
+    abv: '0.0%',
+    ingredients: [
+      'peppermint tea 90 ml',
+      'club soda 30 ml',
+      'cranberry juice 60 ml'
+    ],
+    tasteProfile: 'cooling peppermint, tart cranberry, gentle fizz',
+    intro: 'Crisp, clear, and quietly clever. This chilled peppermint tea cooler is a delightful non-alcoholic option for curious, independent INTP minds.',
+    pairing: ['olives', 'charcuterie', 'bruschetta', 'pizza'],
+    machineSlots: [11, 13],
+    virtualTopUp: 'Top Up: club soda',
+    menuDescription: 'Chilled peppermint tea lifted with a splash of club soda and a touch of cranberry, garnished with mint leaf and a lemon slice.',
+    imagePrompt: 'A Peppermint Tea Cooler 0.0 mocktail in a tall glass with mint leaves and a lemon slice, pale mint green color, clean refreshing backdrop',
+    colorPalette: {
+      primary: '#86EFAC',
+      secondary: '#FDE047',
+      accent: '#166534',
+      gradient: 'from-green-50 to-yellow-50',
+      text: 'text-green-950'
+    },
+    isAlternate: true,
+    translationKey: 'peppermint-tea-cooler'
   }
 ];

@@ -135,5 +135,29 @@ export const drinksTranslations: Record<string, DrinkTranslation> = {
     pairingZh: ['辛辣食物', '油炸小食', '海鮮餐點', '雞肉餐點', '奶油起司'],
     menuDescriptionZh: "一款絢麗而氣泡豐富的意式蘇打，混合了酸甜蔓越莓汁和新鮮橙汁，並優雅注入帶有微辣生薑風味的薑汁汽水，點綴橙片。",
     ingredientsZh: ['蔓越莓汁 65毫升', '橙汁 55毫升', '薑汁汽水 110毫升']
+  },
+  godfather: {
+    nameZh: "教父 (Godfather)",
+    tasteProfileZh: "順滑威士忌、杏仁堅果、沉靜力量",
+    introZh: "大膽、果斷且內斂強大。這款由威士忌與杏仁利口酒調成的經典雙酒，映射了你井然有序、權威幹練的 ENTJ 精神——以絕對克制呈現的強大。",
+    pairingZh: ['意式冷肉拼盤', '陳年起司', '橄欖', '牛排'],
+    menuDescriptionZh: "一款順滑的經典雙酒，以威士忌與堅果香氣的杏仁利口酒冰鎮調和，並以精緻檸檬皮收尾。",
+    ingredientsZh: ['威士忌 50毫升', '杏仁利口酒 25毫升']
+  },
+  'lychee-martini': {
+    nameZh: "荔枝馬天尼 (Lychee Martini)",
+    tasteProfileZh: "馥郁荔枝、純淨伏特加、明亮柑橘",
+    introZh: "俏皮、芬芳且毫不費力地迷人。這款絲滑的荔枝馬天尼充滿 ESFP 能量——出人意料、感官享受，專為愉快時光而生。",
+    pairingZh: ['海鮮餐點', '沙拉', '布拉塔起司', '水果甜點'],
+    menuDescriptionZh: "一款絲滑的伏特加馬天尼，以馥郁荔枝利口酒與一絲檸檬調和，頂層覆以輕盈泡沫與新鮮荔枝。",
+    ingredientsZh: ['伏特加 45毫升', '荔枝利口酒 30毫升', '檸檬汁 6毫升']
+  },
+  'peppermint-tea-cooler': {
+    nameZh: "薄荷茶酷樂無醇版 (Peppermint Tea Cooler 0.0)",
+    tasteProfileZh: "清涼薄荷、酸甜蔓越莓、輕盈氣泡",
+    introZh: "清爽、明晰且妙趣橫生。這款冰鎮薄荷茶酷樂，是充滿好奇、獨立思考的 INTP 思想家們的絕佳無酒精選擇。",
+    pairingZh: ['橄欖', '意式冷肉', '普切塔', '披薩'],
+    menuDescriptionZh: "冰鎮薄荷茶以蘇打水輕盈延展，並點綴蔓越莓，配以薄荷葉與檸檬片，清涼爽口。",
+    ingredientsZh: ['薄荷茶 90毫升', '蘇打水 30毫升', '蔓越莓汁 60毫升']
   }
 };
