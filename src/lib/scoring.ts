@@ -173,9 +173,9 @@ export function getMatchedDrink(mbti: string, pref: 'cocktail' | 'mocktail'): Dr
   if (pref === 'cocktail') {
     // These 5 MBTI types originally map to mocktails, so we map them to cocktails
     const cocktailMapping: Record<string, string> = {
-      ENFJ: 'ENFP', // Cranberry Ginger Fizz 0.0 -> Limoncello Prosecco Spritz
-      INTP: 'INTJ', // Lemon Ginger Cooler 0.0 -> Fernet Ginger Highball
-      ISFP: 'INFJ', // Cranberry Pineapple Cooler 0.0 -> Pineapple Rum Cooler
+      ENFJ: 'ENFP', // Cranberry Ginger Fizz 0.0 -> Limoncello Spritz
+      INTP: 'INTJ', // Lemon Ginger Cooler 0.0 -> Passionfruit Oolong Highball
+      ISFP: 'INFJ', // Passionfruit Oolong Iced Tea 0.0 -> Pineapple Rum Cooler
       ISFJ: 'ISTJ', // Pineapple Orange Cooler 0.0 -> Citrus Cranberry Punch
       INFP: 'INFJ', // Italian Soda Rosso 0.0 -> Pineapple Rum Cooler
     };
@@ -184,16 +184,16 @@ export function getMatchedDrink(mbti: string, pref: 'cocktail' | 'mocktail'): Dr
   } else {
     // These 11 MBTI types originally map to cocktails, so we map them to mocktails
     const mocktailMapping: Record<string, string> = {
-      ENFP: 'ENFJ', // Limoncello Prosecco Spritz -> Cranberry Ginger Fizz 0.0
-      ESFP: 'ENFJ', // Aperol Ginger Fizz -> Cranberry Ginger Fizz 0.0
+      ENFP: 'ENFJ', // Limoncello Spritz -> Cranberry Ginger Fizz 0.0
+      ESFP: 'ENFJ', // Tea Mojito -> Cranberry Ginger Fizz 0.0
       ESFJ: 'ISFJ', // Cosmopolitan -> Pineapple Orange Cooler 0.0
       INFJ: 'INFP', // Pineapple Rum Cooler -> Italian Soda Rosso 0.0
       ESTJ: 'ISFJ', // Negroni -> Pineapple Orange Cooler 0.0
       ISTJ: 'ISFJ', // Citrus Cranberry Punch -> Pineapple Orange Cooler 0.0
-      ESTP: 'ISFP', // Garibaldi -> Cranberry Pineapple Cooler 0.0
-      ISTP: 'ISFP', // Italian Margarita -> Cranberry Pineapple Cooler 0.0
+      ESTP: 'ISFP', // Garibaldi -> Passionfruit Oolong Iced Tea 0.0
+      ISTP: 'ISFP', // TKO Sour -> Passionfruit Oolong Iced Tea 0.0
       ENTP: 'INTP', // Limoncello Martini -> Lemon Ginger Cooler 0.0
-      INTJ: 'INTP', // Fernet Ginger Highball -> Lemon Ginger Cooler 0.0
+      INTJ: 'INTP', // Passionfruit Oolong Highball -> Lemon Ginger Cooler 0.0
       ENTJ: 'INTP', // Amaretto Sour Italiano -> Lemon Ginger Cooler 0.0
     };
     const targetMbti = mocktailMapping[mbti] || mbti;
