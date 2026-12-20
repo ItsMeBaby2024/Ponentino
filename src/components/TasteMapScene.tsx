@@ -20,15 +20,24 @@ interface ScenePoint {
   position: [number, number, number]; // x = sweet(+)/sour(-), y = ABV, z = refreshing(+)/complex(-)
 }
 
+// Deterministic pseudo-random jitter so overlapping flavour coords separate
+const jitter = (name: string, salt: number) => {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i) + salt * 7) >>> 0;
+  return ((h % 1000) / 1000 - 0.5) * 2; // -1..1
+};
+
+const SPREAD = 1.9; // widen the flavour plane so points don't clump
+
 const scenePoints: ScenePoint[] = drinks.map((drink) => {
   const f = flavourProfiles[drink.name];
   const abv = parseFloat(drink.abv) || 0;
   return {
     drink,
     position: [
-      f ? f.sweet - f.sour : 0,
-      abv / 30,
-      f ? f.refreshing - f.complex : 0,
+      (f ? f.sweet - f.sour : 0) * SPREAD + jitter(drink.name, 1) * 0.22,
+      abv / 30 + jitter(drink.name, 2) * 0.06,
+      (f ? f.refreshing - f.complex : 0) * SPREAD + jitter(drink.name, 3) * 0.22,
     ],
   };
 });
@@ -54,6 +63,25 @@ function DrinkNode({
 
   return (
     <group position={point.position}>
+      {/* Invisible larger hit area for easier clicking */}
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(selected ? null : point.drink);
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          setHovered(false);
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        <sphereGeometry args={[dimmed ? 0.1 : 0.17, 8, 8]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       <mesh
         scale={scale}
         onClick={(e) => {
@@ -141,7 +169,7 @@ function Constellation({ filtered }: { filtered: boolean }) {
         const a = scenePoints[i].position;
         const b = scenePoints[j].position;
         const dist = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-        if (dist < 0.62) {
+        if (dist < 1.15) {
           pts.push(...a, ...b);
         }
       }
@@ -161,10 +189,10 @@ function Constellation({ filtered }: { filtered: boolean }) {
 export default function TasteMapScene({ selectedName, onSelect, isZh, matchSet }: TasteMapSceneProps) {
 
   const axisGeo = useMemo(() => {
-    const L = 1.3;
+    const L = 2.0;
     const positions = new Float32Array([
       -L, 0, 0,  L, 0, 0,
-      0, 0, 0,  0, 1.15, 0,
+      0, 0, 0,  0, 1.3, 0,
       0, 0, -L,  0, 0, L,
     ]);
     const g = new THREE.BufferGeometry();
@@ -177,7 +205,7 @@ export default function TasteMapScene({ selectedName, onSelect, isZh, matchSet }
 
   return (
     <Canvas
-      camera={{ position: [3.8, 2.5, 5.4], fov: 40 }}
+      camera={{ position: [4.4, 2.8, 6.2], fov: 42 }}
       dpr={[1, 2]}
       onPointerMissed={() => onSelect(null)}
       style={{ background: 'transparent' }}
@@ -220,19 +248,19 @@ export default function TasteMapScene({ selectedName, onSelect, isZh, matchSet }
       </lineSegments>
 
       {/* Axis labels */}
-      <Html position={[-1.6, 0, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
+      <Html position={[-2.2, 0, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
         <div className={axisLabelClass}>{isZh ? '酸 Sour' : 'Sour'}</div>
       </Html>
-      <Html position={[1.6, 0, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
+      <Html position={[2.2, 0, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
         <div className={axisLabelClass}>{isZh ? '甜 Sweet' : 'Sweet'}</div>
       </Html>
-      <Html position={[0, 1.35, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
+      <Html position={[0, 1.45, 0]} center distanceFactor={8} zIndexRange={[5, 0]}>
         <div className={axisLabelClass}>ABV ↑</div>
       </Html>
-      <Html position={[0, 0, -1.6]} center distanceFactor={8} zIndexRange={[5, 0]}>
+      <Html position={[0, 0, -2.2]} center distanceFactor={8} zIndexRange={[5, 0]}>
         <div className={axisLabelClass}>{isZh ? '複雜 Complex' : 'Complex'}</div>
       </Html>
-      <Html position={[0, 0, 1.6]} center distanceFactor={8} zIndexRange={[5, 0]}>
+      <Html position={[0, 0, 2.2]} center distanceFactor={8} zIndexRange={[5, 0]}>
         <div className={axisLabelClass}>{isZh ? '清爽 Refreshing' : 'Refreshing'}</div>
       </Html>
 
@@ -252,8 +280,8 @@ export default function TasteMapScene({ selectedName, onSelect, isZh, matchSet }
 
       <OrbitControls
         enablePan={false}
-        minDistance={3.2}
-        maxDistance={15}
+        minDistance={4}
+        maxDistance={18}
         maxPolarAngle={Math.PI / 2.08}
         autoRotate
         autoRotateSpeed={0.5}
