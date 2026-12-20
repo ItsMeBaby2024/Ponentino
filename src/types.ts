@@ -42,6 +42,16 @@ export interface Drink {
   translationKey?: string; // key into drinksTranslations when it differs from mbti
 }
 
+export interface FlavourProfile {
+  sour: number;      // 0-1
+  sweet: number;     // 0-1
+  bitter: number;    // 0-1
+  fruity: number;    // 0-1
+  herbal: number;    // 0-1
+  refreshing: number;// 0-1
+  complex: number;   // 0-1 layered/botanical depth
+}
+
 export interface AnswerRecord {
   agreed: boolean;
   duration: number; // in seconds

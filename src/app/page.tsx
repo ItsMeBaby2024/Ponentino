@@ -9,8 +9,9 @@ import MoodStep from '../components/MoodStep';
 import TutorialStep from '../components/TutorialStep';
 import QuizCard from '../components/QuizCard';
 import ResultCard from '../components/ResultCard';
+import TasteMap3D from '../components/TasteMap3D';
 
-type Step = 'landing' | 'table' | 'mood' | 'tutorial' | 'quiz' | 'result';
+type Step = 'landing' | 'tastemap' | 'table' | 'mood' | 'tutorial' | 'quiz' | 'result';
 
 export default function Home() {
   const [step, setStep] = useState<Step>('landing');
@@ -164,6 +165,8 @@ export default function Home() {
       setStep('table');
     } else if (step === 'table') {
       setStep('landing');
+    } else if (step === 'tastemap') {
+      setStep('landing');
     }
   };
 
@@ -183,17 +186,32 @@ export default function Home() {
     setStep('result');
   };
 
+  const handleOrderFromMap = (drink: Drink) => {
+    setMatchedResult({ mbti: drink.mbti, drink });
+    setStep('result');
+  };
+
   return (
     <main className="min-h-screen bg-[#FDFBF7] text-amber-950 flex flex-col justify-center items-center py-6 px-4 selection:bg-amber-100 relative">
       {/* Decorative Outer Page Frame / Border mimicking fine restaurant menu card */}
       <div className="absolute inset-4 pointer-events-none border border-amber-900/5 rounded-[2rem] hidden sm:block"></div>
       <div className="absolute inset-5 pointer-events-none border border-amber-900/10 rounded-[1.8rem] hidden sm:block"></div>
 
+      {step === 'tastemap' ? (
+        <div className="w-full max-w-3xl z-10">
+          <TasteMap3D
+            onBack={handleBack}
+            onOrder={handleOrderFromMap}
+            language={language}
+          />
+        </div>
+      ) : (
       <div className="w-full max-w-lg z-10">
         {step === 'landing' && (
           <LandingScreen 
             onStart={handleStartTasting} 
-            onSelectDrink={handleSelectDirectDrink} 
+            onSelectDrink={handleSelectDirectDrink}
+            onTasteMap={() => setStep('tastemap')}
             language={language}
             onLanguageChange={handleSetLanguage}
           />
@@ -241,6 +259,7 @@ export default function Home() {
           />
         )}
       </div>
+      )}
     </main>
   );
 }

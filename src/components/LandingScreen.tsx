@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Wine, Sparkles, BookOpen, X, Info } from 'lucide-react';
+import { Wine, Sparkles, BookOpen, X, Info, Compass } from 'lucide-react';
 import { Drink } from '../types';
 import { drinks } from '../data/drinks';
 import { drinksTranslations } from '../data/drinksTranslations';
@@ -7,6 +7,7 @@ import { drinksTranslations } from '../data/drinksTranslations';
 interface LandingScreenProps {
   onStart: () => void;
   onSelectDrink?: (drink: Drink, mbti: string) => void;
+  onTasteMap?: () => void;
   language: 'en' | 'zh';
   onLanguageChange: (lang: 'en' | 'zh') => void;
 }
@@ -49,7 +50,7 @@ const MBTI_CHARACTERS_ZH: Record<string, string> = {
   ENTJ: '指揮官',
 };
 
-export default function LandingScreen({ onStart, onSelectDrink, language, onLanguageChange }: LandingScreenProps) {
+export default function LandingScreen({ onStart, onSelectDrink, onTasteMap, language, onLanguageChange }: LandingScreenProps) {
   const [showMenu, setShowMenu] = useState(false);
 
   const isZh = language === 'zh';
@@ -141,6 +142,26 @@ export default function LandingScreen({ onStart, onSelectDrink, language, onLang
         >
           {isZh ? "開啟品味測試" : "Start the Tasting"}
         </button>
+
+        {/* Taste Map + Direct Menu Buttons */}
+        <div className="flex flex-col gap-3 w-full mt-3">
+          {onTasteMap && (
+            <button
+              onClick={onTasteMap}
+              className="w-full py-3.5 px-6 bg-white hover:bg-amber-50 text-amber-900 font-serif text-base font-bold rounded-xl shadow-sm transition-all duration-300 border border-amber-800/20 flex items-center justify-center gap-2 active:scale-[0.98]"
+            >
+              <Compass className="w-4 h-4" />
+              {isZh ? '我已經知道我的口味' : 'Already know your taste'}
+            </button>
+          )}
+          <button
+            onClick={() => setShowMenu(true)}
+            className="w-full py-3.5 px-6 bg-amber-700/10 hover:bg-amber-700/15 text-amber-900 font-serif text-base font-medium rounded-xl transition-all duration-300 border border-amber-800/10 flex items-center justify-center gap-2 active:scale-[0.98]"
+          >
+            <BookOpen className="w-4 h-4" />
+            {isZh ? '直接前往酒單' : 'Direct to drinks Menu'}
+          </button>
+        </div>
       </div>
 
       {/* Footer Note */}
